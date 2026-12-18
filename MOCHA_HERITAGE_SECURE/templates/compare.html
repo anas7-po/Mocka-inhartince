@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}مقارنة المحاصيل | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>مقارنة المحاصيل اليمنية</h1>
+    <p style="color:var(--text-muted);">قارن المواصفات، الارتفاع، السلالة، الإيحاءات، والأسعار جنباً إلى جنب.</p>
+
+    <form method="get" action="/compare" class="card" style="margin-bottom:1.5rem; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:end;">
+      <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+        <label>المحصول الأول</label>
+        <select name="p1" class="form-control">
+          {% for p in all_products %}
+            <option value="{{ p.id }}" {% if selected|length > 0 and selected[0].product.id == p.id %}selected{% endif %}>{{ p.name_ar }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+        <label>المحصول الثاني</label>
+        <select name="p2" class="form-control">
+          {% for p in all_products %}
+            <option value="{{ p.id }}" {% if selected|length > 1 and selected[1].product.id == p.id %}selected{% endif %}>{{ p.name_ar }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+        <label>المحصول الثالث</label>
+        <select name="p3" class="form-control">
+          {% for p in all_products %}
+            <option value="{{ p.id }}" {% if selected|length > 2 and selected[2].product.id == p.id %}selected{% endif %}>{{ p.name_ar }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-gold">تحديث المقارنة</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            {% for item in selected %}
+              <th>{{ item.product.name_ar }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>السعر</strong></td>
+            {% for item in selected %}
+              <td class="ltr-iso"><strong>{{ item.price.formatted }}</strong></td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td><strong>المنطقة</strong></td>
+            {% for item in selected %}<td>{{ item.product.origin_region }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>الارتفاع</strong></td>
+            {% for item in selected %}<td class="ltr-iso">{{ item.product.elevation_meters }} m</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>السلالة</strong></td>
+            {% for item in selected %}<td>{{ item.product.cultivar }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>المعالجة</strong></td>
+            {% for item in selected %}<td>{{ item.product.processing_method }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>درجة التحميص والطازجية</strong></td>
+            {% for item in selected %}<td>{{ item.product.roast_level }} — {{ item.freshness.label }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>الإيحاءات العطرية</strong></td>
+            {% for item in selected %}<td>{{ item.product.tasting_notes_ar }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <td><strong>مؤشر النكهات (حموضة / حلاوة / قوام)</strong></td>
+            {% for item in selected %}
+              <td class="ltr-iso">{{ item.product.flavor_acidity }}/10 • {{ item.product.flavor_sweetness }}/10 • {{ item.product.flavor_body }}/10</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td><strong>إجراء</strong></td>
+            {% for item in selected %}
+              <td><button onclick="quickAddToCart({{ item.product.id }})" class="btn btn-sm btn-gold">أضف للسلة</button></td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

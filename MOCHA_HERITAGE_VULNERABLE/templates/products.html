@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}محاصيل البن اليمني | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>كتالوج محاصيل البن اليمني الفاخر</h1>
+        <p style="color:var(--text-muted); margin:0;">{{ products|length }} محصولاً نادراً مع شارة الطازجية بعد التحميص وتتبع الدفعة.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <a href="/compare" class="btn btn-outline">مقارنة المحاصيل</a>
+        <a href="/tasting-box" class="btn btn-gold">صندوق التذوق (3 عبوات)</a>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {% for item in products %}
+      <div class="card">
+        <div class="product-img-wrap">
+          <img src="{{ item.image_url }}" alt="{{ item.product.name_ar }}" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+          <span class="badge badge-gold">{{ item.product.origin_region }} • <span class="ltr-iso">{{ item.product.elevation_meters }}m</span></span>
+          <span class="badge badge-fresh-{{ 'peak' if item.freshness.tier == 'peak' else 'aged' }}">{{ item.freshness.label }}</span>
+        </div>
+        <h3 style="margin-bottom:0.35rem;"><a href="/products/{{ item.product.slug }}">{{ item.product.name_ar }}</a></h3>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.45rem;">
+          السلالة: <strong>{{ item.product.cultivar }}</strong> | المعالجة: <strong>{{ item.product.processing_method }}</strong>
+        </div>
+        <div style="font-size:0.85rem; color:#5a463a; margin-bottom:0.65rem;">
+          الإيحاءات: {{ item.product.tasting_notes_ar }}
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.9rem;">
+          رقم الدفعة: <span class="ltr-iso"><strong>{{ item.product.batch_id }}</strong></span> | المخزون: <strong>{{ item.product.stock }}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <span class="price-tag ltr-iso">{{ item.price.formatted }}</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button onclick="toggleWishlist({{ item.product.id }})" class="btn btn-sm btn-outline" title="المفضلة">♡</button>
+            <a href="/products/{{ item.product.slug }}" class="btn btn-sm btn-espresso">التفاصيل</a>
+            <button onclick="quickAddToCart({{ item.product.id }})" class="btn btn-sm btn-gold">إضافة</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

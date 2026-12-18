@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <circle cx="60" cy="60" r="56" fill="#140D0A" stroke="#C59B4A" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="48" stroke="#C59B4A" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M24 76 L46 46 L60 62 L76 40 L96 76 Z" fill="none" stroke="#C59B4A" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M52 28 C52 20, 68 20, 68 28 C68 38, 52 38, 52 28 Z" fill="#C59B4A"/>
+  <path d="M60 21 C58 26, 62 30, 60 35" stroke="#140D0A" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="60" y="96" text-anchor="middle" fill="#F7F3EB" font-family="Georgia, serif" font-size="9" letter-spacing="2.5">MOCHA</text>
+</svg>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}من نحن واتصل بنا | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h1>قصة دار مُوكا هيريتيج</h1>
+        <p>وُلدت <strong>مُوكا هيريتيج (MOCHA HERITAGE)</strong> لإحياء الإرث التاريخي لميناء المخاء اليمني الذي انطلقت منه أولى حبوب القهوة المختصة إلى العالم. نعمل مباشرة مع مزارعي المدرجات الحجرية في حراز وبني مطر وإسماعيلي وخولان ويافع وريمة لضمان تتبع كل دفعة وتقديم تحميص طازج يليق بعشاق الندرة.</p>
+        <h3>قنوات التواصل المباشر</h3>
+        <p style="color:var(--text-muted);">تواصل معنا فوراً للطلبات الخاصة، الجملة، أو استشارات التحضير:</p>
+        <div class="social-row" style="margin-top:0.8rem;">
+          <a class="social-btn dark" href="https://wa.me/967770001000" target="_blank" rel="noopener">واتساب مباشر</a>
+          <a class="social-btn dark" href="https://instagram.com/mochaheritage" target="_blank" rel="noopener">إنستقرام</a>
+          <a class="social-btn dark" href="https://t.me/mochaheritage" target="_blank" rel="noopener">تليجرام</a>
+          <a class="social-btn dark" href="https://facebook.com/mochaheritage" target="_blank" rel="noopener">فيسبوك</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>نموذج التواصل</h2>
+        <div class="form-group"><label>الاسم</label><input id="cName" class="form-control" placeholder="اسمك الكامل" /></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input id="cEmail" type="email" class="form-control ltr-iso" placeholder="name@example.com" /></div>
+        <div class="form-group"><label>الموضوع</label><input id="cSubject" class="form-control" placeholder="استفسار عن دفعة حراز" /></div>
+        <div class="form-group"><label>الرسالة</label><textarea id="cMsg" class="form-control" rows="4" placeholder="اكتب رسالتك هنا..."></textarea></div>
+        <button onclick="sendContact()" class="btn btn-gold" style="width:100%;">إرسال الرسالة</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function sendContact() {
+  const { ok, data } = await apiRequest("/api/contact", "POST", {
+    name: document.getElementById("cName").value,
+    email: document.getElementById("cEmail").value,
+    subject: document.getElementById("cSubject").value,
+    message: document.getElementById("cMsg").value
+  });
+  showToast(data.message || data.error || "تم الاستلام", !ok);
+}
+</script>
+{% endblock %}

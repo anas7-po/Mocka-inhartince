@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}المفضلة | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>قائمة المفضلة</h1>
+    <p style="color:var(--text-muted);">المحاصيل اليمنية التي قمت بحفظها للطلب لاحقاً.</p>
+
+    <div class="grid-3">
+      {% for item in products %}
+        <div class="card">
+          <div class="product-img-wrap"><img src="{{ item.image_url }}" alt="{{ item.product.name_ar }}" /></div>
+          <span class="badge badge-gold">{{ item.product.origin_region }}</span>
+          <h3 style="margin:0.5rem 0;"><a href="/products/{{ item.product.slug }}">{{ item.product.name_ar }}</a></h3>
+          <p style="font-size:0.88rem; color:var(--text-muted);">{{ item.product.tasting_notes_ar }}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong class="ltr-iso">{{ item.price.formatted }}</strong>
+            <div style="display:flex; gap:0.4rem;">
+              <button onclick="quickAddToCart({{ item.product.id }})" class="btn btn-sm btn-gold">أضف للسلة</button>
+              <button onclick="removeWish({{ item.product.id }})" class="btn btn-sm btn-danger">إزالة</button>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-info">قائمة المفضلة فارغة حالياً. تصفح <a href="/products" style="text-decoration:underline; font-weight:700;">كتالوج المحاصيل</a> لإضافة مفضلاتك.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function removeWish(pid) {
+  await toggleWishlist(pid);
+  window.location.reload();
+}
+</script>
+{% endblock %}

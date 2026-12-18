@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}البحث والفلترة | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>البحث المتقدم والفلترة</h1>
+    <p style="color:var(--text-muted);">ابحث بالاسم أو المنطقة أو الإيحاءات ورتّب المحاصيل حسب السعر، الارتفاع، المعالجة، أو الأحدث.</p>
+
+    <form method="get" action="/search" class="card" style="margin-bottom:1.5rem;">
+      <div class="grid-3">
+        <div class="form-group">
+          <label>بحث بالاسم / الإيحاءات / المنطقة</label>
+          <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="مثال: حراز، ياسمين، شوكولاتة..." />
+        </div>
+        <div class="form-group">
+          <label>المنطقة الجبلية</label>
+          <select name="region" class="form-control">
+            <option value="">جميع المناطق</option>
+            {% for r in ['حراز', 'بني مطر', 'إسماعيلي', 'خولاني', 'يافعي', 'ريمة'] %}
+              <option value="{{ r }}" {% if region == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المعالجة</label>
+          <select name="process" class="form-control">
+            <option value="">جميع المعالجات</option>
+            <option value="طبيعي" {% if process == 'طبيعي' %}selected{% endif %}>تجفيف طبيعي</option>
+            <option value="لاهوائي" {% if process == 'لاهوائي' %}selected{% endif %}>مخمر لاهوائي</option>
+            <option value="عسلي" {% if process == 'عسلي' %}selected{% endif %}>عسلي أسود</option>
+            <option value="مغسول" {% if process == 'مغسول' %}selected{% endif %}>مغسول جبلي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الحد الأدنى للارتفاع (م)</label>
+          <input type="number" name="min_elev" class="form-control" value="{{ min_elev }}" placeholder="2100" />
+        </div>
+        <div class="form-group">
+          <label>أقصى سعر (USD)</label>
+          <input type="number" name="max_price" step="0.5" class="form-control" value="{{ max_price }}" placeholder="50" />
+        </div>
+        <div class="form-group">
+          <label>الترتيب حسب</label>
+          <select name="sort" class="form-control">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>الأحدث تحميصاً</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>السعر: الأقل أولاً</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>السعر: الأعلى أولاً</option>
+            <option value="elevation_desc" {% if sort == 'elevation_desc' %}selected{% endif %}>الارتفاع: الأعلى أولاً</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button type="submit" class="btn btn-gold">تطبيق الفلترة</button>
+        <a href="/search" class="btn btn-outline">إعادة ضبط</a>
+      </div>
+    </form>
+
+    <div style="margin-bottom:1rem; font-weight:700;">النتائج المطابقة: {{ products|length }} محصول</div>
+
+    <div class="grid-3">
+      {% for item in products %}
+      <div class="card">
+        <div class="product-img-wrap"><img src="{{ item.image_url }}" alt="{{ item.product.name_ar }}" /></div>
+        <span class="badge badge-gold">{{ item.product.origin_region }} • <span class="ltr-iso">{{ item.product.elevation_meters }}m</span></span>
+        <h3 style="margin:0.5rem 0 0.3rem;"><a href="/products/{{ item.product.slug }}">{{ item.product.name_ar }}</a></h3>
+        <p style="font-size:0.88rem; color:var(--text-muted);">{{ item.product.processing_method }} | {{ item.product.tasting_notes_ar }}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong class="price-tag ltr-iso">{{ item.price.formatted }}</strong>
+          <button onclick="quickAddToCart({{ item.product.id }})" class="btn btn-sm btn-gold">أضف للسلة</button>
+        </div>
+      </div>
+      {% else %}
+        <div class="alert alert-info">لم يتم العثور على محاصيل مطابقة لمعايير البحث الحالية.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

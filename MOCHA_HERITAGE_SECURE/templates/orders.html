@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}طلباتي | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>سجل طلباتي</h1>
+    <p style="color:var(--text-muted);">متابعة حالة التحميص، الدفعات، والشحن لجميع طلباتك.</p>
+
+    {% for o in orders %}
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; align-items:center; border-bottom:1px solid #eee2cd; padding-bottom:0.75rem; margin-bottom:0.85rem;">
+          <div>
+            <strong>رقم الطلب: <span class="ltr-iso">{{ o.order_number }}</span></strong>
+            <div style="font-size:0.85rem; color:var(--text-muted);">التاريخ: <span class="ltr-iso">{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span class="badge badge-gold">الحالة: {{ o.status }}</span>
+            <strong class="ltr-iso" style="font-size:1.15rem;">{{ format_price(o.total_usd).formatted }}</strong>
+          </div>
+        </div>
+        <div>
+          {% for item in o.items %}
+            <div style="display:flex; justify-content:space-between; font-size:0.93rem; padding:0.25rem 0;">
+              <span>{{ item.product_name_ar }} ({{ item.weight_grams }}g × {{ item.quantity }}) — الدفعة <span class="ltr-iso">{{ item.batch_id }}</span></span>
+              <span class="ltr-iso">{{ format_price(item.line_total_usd).formatted }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        {% if o.gift_message %}
+          <div style="margin-top:0.6rem; font-size:0.86rem; color:var(--gold-dark);">رسالة الإهداء: "{{ o.gift_message }}"</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="alert alert-info">لا توجد طلبات مسجلة في حسابك حتى الآن. <a href="/products" style="text-decoration:underline; font-weight:700;">تسوق المحاصيل الآن</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

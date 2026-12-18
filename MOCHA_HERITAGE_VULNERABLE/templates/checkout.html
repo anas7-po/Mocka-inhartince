@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}إتمام الطلب | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>إتمام الطلب والدفع</h1>
+
+    {% if not current_user %}
+      <div class="alert alert-info">
+        يرجى <a href="/login" style="text-decoration:underline; font-weight:700;">تسجيل الدخول</a> أو <a href="/register" style="text-decoration:underline; font-weight:700;">إنشاء حساب جديد</a> لإتمام الطلب ومتابعة حالة الشحنة.
+      </div>
+    {% else %}
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <h3>1. عنوان التوصيل</h3>
+          {% if addresses %}
+            <div class="form-group">
+              <label>اختر من عناوينك المحفوظة</label>
+              <select id="addrSelect" class="form-control">
+                {% for a in addresses %}
+                  <option value="{{ a.id }}">{{ a.label }} — {{ a.city }}، {{ a.street_line }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <details {% if not addresses %}open{% endif %} style="margin-bottom:1rem;">
+            <summary style="cursor:pointer; font-weight:700; color:var(--gold-dark);">+ إضافة عنوان توصيل جديد</summary>
+            <div style="margin-top:0.8rem;">
+              <div class="form-group"><label>اسم المستلم</label><input id="newRecipient" class="form-control" value="{{ current_user.full_name }}" /></div>
+              <div class="form-group"><label>رقم الجوال</label><input id="newPhone" class="form-control ltr-iso" value="{{ current_user.phone or '+966500000000' }}" /></div>
+              <div class="grid-2" style="gap:0.6rem;">
+                <div class="form-group"><label>الدولة</label><input id="newCountry" class="form-control" value="السعودية" /></div>
+                <div class="form-group"><label>المدينة</label><input id="newCity" class="form-control" value="الرياض" /></div>
+              </div>
+              <div class="form-group"><label>العنوان التفصيلي</label><input id="newStreet" class="form-control" placeholder="الحي، الشارع، رقم المبنى" /></div>
+              <button type="button" onclick="saveCheckoutAddress()" class="btn btn-sm btn-espresso">اعتماد العنوان للمرحلة التالية</button>
+            </div>
+          </details>
+          {% if addresses %}
+            <button type="button" onclick="verifyExistingAddress()" class="btn btn-sm btn-outline" style="margin-bottom:1rem;">تأكيد العنوان المختار (المرحلة 1)</button>
+          {% endif %}
+
+          <hr style="border:none; border-top:1px solid #e6dac6; margin:1.2rem 0;" />
+
+          <h3>2. وسيلة الدفع التجريبية (Mock Payment)</h3>
+          <div class="form-group">
+            <label>طريقة الدفع</label>
+            <select id="payMethod" class="form-control">
+              <option value="mock_card">بطاقة ائتمان تجريبية (Mock Card)</option>
+              <option value="mock_wallet">محفظة رقمية تجريبية (Mock Wallet)</option>
+              <option value="cod">الدفع عند الاستلام</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>آخر 4 أرقام للبطاقة التجريبية</label>
+            <input id="cardLast4" class="form-control ltr-iso" value="4242" maxlength="4" />
+          </div>
+
+          <button type="button" onclick="authorizeAndConfirm()" class="btn btn-gold" style="width:100%;">تأكيد الدفع وإرسال الطلب</button>
+        </div>
+
+        <div class="card">
+          <h3>ملخص الطلب</h3>
+          {% for row in items %}
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+              <span>{{ row.title }} × {{ row.quantity }}</span>
+              <strong class="ltr-iso">{{ format_price(row.line_total_usd).formatted }}</strong>
+            </div>
+          {% endfor %}
+          <hr style="border:none; border-top:1px solid #e6dac6; margin:0.85rem 0;" />
+          <div style="display:grid; gap:0.45rem;">
+            <div style="display:flex; justify-content:space-between;"><span>المجموع الفرعي:</span><span class="ltr-iso">{{ format_price(totals.subtotal_usd).formatted }}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>الخصومات:</span><span class="ltr-iso">-{{ format_price(totals.promo_discount_usd + totals.subscription_discount_usd).formatted }}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>التغليف والشحن:</span><span class="ltr-iso">{{ format_price(totals.gift_wrap_fee_usd + totals.shipping_fee_usd).formatted }}</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:1.25rem; margin-top:0.5rem;">
+              <strong>الإجمالي النهائي:</strong>
+              <strong class="ltr-iso">{{ format_price(totals.total_usd).formatted }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function verifyExistingAddress() {
+  const addrId = document.getElementById("addrSelect")?.value;
+  if (!addrId) return;
+  const { ok, data } = await apiRequest("/api/checkout/address", "POST", { address_id: parseInt(addrId, 10) });
+  showToast(ok ? "تم تأكيد عنوان الشحن بنجاح" : (data.error || "خطأ في العنوان"), !ok);
+}
+
+async function saveCheckoutAddress() {
+  const { ok, data } = await apiRequest("/api/checkout/address", "POST", {
+    recipient_name: document.getElementById("newRecipient").value,
+    phone: document.getElementById("newPhone").value,
+    country: document.getElementById("newCountry").value,
+    city: document.getElementById("newCity").value,
+    street_line: document.getElementById("newStreet").value || "شارع التخصصي 10",
+  });
+  if (ok) {
+    showToast("تم حفظ وتأكيد العنوان الجديد");
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    showToast(data.error || "تعذر حفظ العنوان", true);
+  }
+}
+
+async function authorizeAndConfirm() {
+  const addrEl = document.getElementById("addrSelect");
+  if (addrEl && addrEl.value) {
+    await apiRequest("/api/checkout/address", "POST", { address_id: parseInt(addrEl.value, 10) });
+  }
+  const payRes = await apiRequest("/api/checkout/payment", "POST", {
+    payment_method: document.getElementById("payMethod").value,
+    card_last4: document.getElementById("cardLast4").value || "4242"
+  });
+  if (!payRes.ok) {
+    showToast(payRes.data.error || "فشل تفويض الدفع", true);
+    return;
+  }
+  const confRes = await apiRequest("/api/orders/checkout", "POST", {
+    payment_method: document.getElementById("payMethod").value,
+    card_last4: document.getElementById("cardLast4").value || "4242",
+    address_id: addrEl ? parseInt(addrEl.value, 10) : null
+  });
+  if (confRes.ok) {
+    showToast("تم تأكيد طلبك رقم " + confRes.data.order_number);
+    setTimeout(() => window.location.href = "/orders", 800);
+  } else {
+    showToast(confRes.data.error || "تعذر إتمام الطلب", true);
+  }
+}
+</script>
+{% endblock %}

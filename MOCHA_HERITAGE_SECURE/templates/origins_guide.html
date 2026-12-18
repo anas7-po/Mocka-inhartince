@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}المرتفعات اليمنية ودليل التحضير | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>المرتفعات اليمنية الست ودليل التحضير الملكي</h1>
+    <p style="color:var(--text-muted);">رحلة في جغرافيا البن اليمني الأصيل وخطوات التحضير المثالية لكل أداة.</p>
+
+    <div class="grid-3" style="margin-bottom:3rem;">
+      {% for cat in categories %}
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge badge-gold ltr-iso">{{ cat.region_code }}</span>
+          <span class="ltr-iso" style="font-size:0.85rem; font-weight:700;">{{ cat.elevation_range }}</span>
+        </div>
+        <h3 style="margin:0.55rem 0 0.35rem;">{{ cat.name_ar }}</h3>
+        <p style="font-size:0.92rem;">{{ cat.description_ar }}</p>
+        <div style="font-size:0.84rem; color:var(--text-muted); border-top:1px solid #eadcc6; padding-top:0.6rem;">
+          <strong>التربة والمناخ:</strong> {{ cat.terroir_notes }}<br/>
+          <strong>موسم الحصاد:</strong> {{ cat.harvest_season }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>دليل خطوات التحضير لأدوات القهوة</h2>
+        <p style="color:var(--text-muted); margin:0;">وصفات معايرة خصيصاً لكثافة وحلاوة البن اليمني عالي الارتفاع.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-dark">
+        <h3 style="color:#E2BE74;">1. الترشيح اليدوي (V60 / Chemex)</h3>
+        <p style="color:#dfd4c3;">مثالي لمحاصيل حراز الإسماعيلي وريمة لإبراز الإيحاءات الزهرية والفاكهية.</p>
+        <ol style="color:#efe7d8; padding-right:1.25rem;">
+          <li>طحنة متوسطة النعومة (<span class="ltr-iso">18g</span> بن مقابل <span class="ltr-iso">288ml</span> ماء عند <span class="ltr-iso">92°C</span>).</li>
+          <li>الترطيب الأولي (Bloom): صب <span class="ltr-iso">45ml</span> وانتظر 35 ثانية.</li>
+          <li>أكمل الصب على ثلاث دفعات دائرية متزنة حتى <span class="ltr-iso">2:45</span> دقيقة.</li>
+        </ol>
+      </div>
+
+      <div class="card-dark">
+        <h3 style="color:#E2BE74;">2. الإسبريسو الملكي (Espresso)</h3>
+        <p style="color:#dfd4c3;">مثالي لبني مطر وخولان ويافع لقوام مخملي وشوكولاتة داكنة كثيفة.</p>
+        <ol style="color:#efe7d8; padding-right:1.25rem;">
+          <li>الجرعة: <span class="ltr-iso">18.5g</span> بن مطحون ناعماً.</li>
+          <li>الاستخلاص: <span class="ltr-iso">37g</span> خلال 28-31 ثانية على حرارة <span class="ltr-iso">93°C</span>.</li>
+          <li>الضغط: <span class="ltr-iso">9 bar</span> للحصول على كريمة ذهبية كثيفة.</li>
+        </ol>
+      </div>
+
+      <div class="card-dark">
+        <h3 style="color:#E2BE74;">3. الآيروبريس (AeroPress)</h3>
+        <p style="color:#dfd4c3;">تحضير سريع ومتوازن يجمع بين حلاوة العسلي الأسود ونقاء الترشيح.</p>
+        <ol style="color:#efe7d8; padding-right:1.25rem;">
+          <li>استخدم <span class="ltr-iso">16g</span> بن مع <span class="ltr-iso">240ml</span> ماء بحرارة <span class="ltr-iso">90°C</span>.</li>
+          <li>حرّك برفق لمدة 10 ثوانٍ ثم انقع لمدة دقيقة و30 ثانية.</li>
+          <li>اضغط ببطء لمدة 30 ثانية واستمتع بفنجان مركز.</li>
+        </ol>
+      </div>
+
+      <div class="card-dark">
+        <h3 style="color:#E2BE74;">4. الدلة اليمنية والقهوة العربية / القِشر</h3>
+        <p style="color:#dfd4c3;">الوصفة التراثية الأصيلة لخولان وبني مطر مع الهيل والزنجبيل.</p>
+        <ol style="color:#efe7d8; padding-right:1.25rem;">
+          <li>لكل <span class="ltr-iso">500ml</span> ماء استخدم <span class="ltr-iso">30g</span> بن خولاني محمص متوسطاً.</li>
+          <li>يُغلى على نار هادئة 8 دقائق ثم يُرفع ويُضاف الهيل المطحون طازجاً.</li>
+          <li>يُترك دقيقة للركود ثم يُقدّم في الفناجين التقليدية.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

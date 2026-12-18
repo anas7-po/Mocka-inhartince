@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}الملف الشخصي | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>الملف الشخصي وأكواد الخصم</h1>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h3>بيانات الحساب</h3>
+        <p><strong>الاسم:</strong> {{ user.full_name }}</p>
+        <p><strong>البريد الإلكتروني:</strong> <span class="ltr-iso">{{ user.email }}</span></p>
+        <p><strong>الدور:</strong> <span class="badge badge-gold ltr-iso">{{ user.role }}</span></p>
+        <p><strong>الهاتف:</strong> <span class="ltr-iso">{{ user.phone or 'غير مسجل' }}</span></p>
+
+        <hr style="border:none; border-top:1px solid #e6dac6; margin:1rem 0;" />
+        <h4>تحديث الملف الشخصي</h4>
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input id="profName" class="form-control" value="{{ user.full_name }}" />
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input id="profEmail" type="email" class="form-control ltr-iso" value="{{ user.email }}" />
+        </div>
+        <div class="form-group">
+          <label>الهاتف</label>
+          <input id="profPhone" class="form-control ltr-iso" value="{{ user.phone or '' }}" />
+        </div>
+        <button onclick="updateProfile()" class="btn btn-espresso">حفظ التعديلات</button>
+
+        <hr style="border:none; border-top:1px solid #e6dac6; margin:1.25rem 0;" />
+        <h4>تغيير كلمة المرور</h4>
+        <input type="hidden" id="targetUser" value="{{ user.id }}" />
+        <div class="form-group">
+          <label>كلمة المرور السابقة</label>
+          <input id="currentPassword" type="password" class="form-control ltr-iso" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور الجديدة</label>
+          <input id="newPassword" type="password" class="form-control ltr-iso" placeholder="6 أحرف على الأقل" />
+        </div>
+        <div class="form-group">
+          <label>تأكيد كلمة المرور الجديدة</label>
+          <input id="confirmPassword" type="password" class="form-control ltr-iso" placeholder="أعد إدخال كلمة المرور الجديدة" />
+        </div>
+        <button onclick="changePassword()" class="btn btn-gold">تغيير كلمة المرور</button>
+      </div>
+
+      <div class="card">
+        <h3>أكواد الخصم الشخصية الخاصة بك</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem;">تُولَّد تلقائياً كودان شخصيان عند إنشاء كل حساب جديد.</p>
+        {% for dc in discount_codes %}
+          <div style="border:1px solid var(--border-gold); border-radius:10px; padding:0.85rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <div>
+              <div class="ltr-iso" style="font-weight:800; font-size:1.05rem;">{{ dc.code }}</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">{{ dc.description_ar }}</div>
+            </div>
+            <div style="display:flex; gap:0.4rem; align-items:center;">
+              {% if dc.is_used %}
+                <span class="badge badge-fresh-aged">مستخدم</span>
+              {% else %}
+                <span class="badge badge-fresh-peak">متاح</span>
+              {% endif %}
+              <button onclick="copyText('{{ dc.code }}')" class="btn btn-sm btn-outline">نسخ</button>
+            </div>
+          </div>
+        {% else %}
+          <p>لا توجد أكواد خصم مرتبطة بالحساب حالياً.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <h3>العناوين المحفوظة</h3>
+      <div class="grid-3" style="margin-bottom:1.25rem;">
+        {% for addr in addresses %}
+          <div style="border:1px solid #e2d4bc; border-radius:10px; padding:1rem;">
+            <strong>{{ addr.label }}</strong>
+            <div>{{ addr.recipient_name }} — <span class="ltr-iso">{{ addr.phone }}</span></div>
+            <div style="color:var(--text-muted); font-size:0.9rem;">{{ addr.country }}، {{ addr.city }} — {{ addr.street_line }}</div>
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);">لم تقم بإضافة عناوين بعد.</p>
+        {% endfor %}
+      </div>
+
+      <h4>إضافة عنوان جديد</h4>
+      <div class="grid-3">
+        <div class="form-group"><label>تسمية العنوان</label><input id="addrLabel" class="form-control" value="المنزل" /></div>
+        <div class="form-group"><label>اسم المستلم</label><input id="addrRecip" class="form-control" value="{{ user.full_name }}" /></div>
+        <div class="form-group"><label>الجوال</label><input id="addrPhone" class="form-control ltr-iso" value="{{ user.phone or '+966500000000' }}" /></div>
+        <div class="form-group"><label>الدولة</label><input id="addrCountry" class="form-control" value="السعودية" /></div>
+        <div class="form-group"><label>المدينة</label><input id="addrCity" class="form-control" value="جدة" /></div>
+        <div class="form-group"><label>الشارع والحي</label><input id="addrStreet" class="form-control" placeholder="شارع التحلية 18" /></div>
+      </div>
+      <button onclick="addAddress()" class="btn btn-gold">إضافة العنوان</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateProfile() {
+  const { ok, data } = await apiRequest("/api/profile", "PUT", {
+    full_name: document.getElementById("profName").value,
+    email: document.getElementById("profEmail").value,
+    phone: document.getElementById("profPhone").value
+  });
+  if (ok) {
+    showToast("تم تحديث البيانات بنجاح");
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    showToast(data.error || "خطأ", true);
+  }
+}
+
+async function changePassword() {
+  const currentPassword = document.getElementById("currentPassword").value;
+  const newPassword = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const rawTarget = document.getElementById("targetUser").value;
+
+  if (!currentPassword || !newPassword) {
+    showToast("يرجى إدخال كلمة المرور السابقة والجديدة", true);
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showToast("كلمتا المرور الجديدتان غير متطابقتين", true);
+    return;
+  }
+
+  const targetUser = /^\d+$/.test(String(rawTarget).trim()) ? Number(rawTarget) : String(rawTarget).trim();
+  const { ok, data } = await apiRequest("/api/profile/password", "PUT", {
+    current_password: currentPassword,
+    new_password: newPassword,
+    target_user: targetUser
+  });
+
+  if (ok) {
+    showToast("تم تغيير كلمة المرور بنجاح");
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+  } else {
+    showToast(data.error || "تعذر تغيير كلمة المرور", true);
+  }
+}
+
+async function addAddress() {
+  const { ok, data } = await apiRequest("/api/addresses", "POST", {
+    label: document.getElementById("addrLabel").value,
+    recipient_name: document.getElementById("addrRecip").value,
+    phone: document.getElementById("addrPhone").value,
+    country: document.getElementById("addrCountry").value,
+    city: document.getElementById("addrCity").value,
+    street_line: document.getElementById("addrStreet").value || "الحي الدبلوماسي"
+  });
+  if (ok) window.location.reload();
+  else showToast(data.error || "تعذر إضافة العنوان", true);
+}
+</script>
+{% endblock %}

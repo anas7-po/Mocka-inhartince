@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}صندوق التذوق المخصص | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>صندوق التذوق الملكي المخصص (Bespoke Tasting Box)</h1>
+        <p style="color:var(--text-muted);">اختر <strong>3 عبوات تذوق</strong> (100 جم لكل عبوة) من محاصيل مختلفة بسعر موحد قدره <strong class="ltr-iso">{{ box_price.formatted }}</strong>.</p>
+      </div>
+      <span class="badge badge-gold">سعر الصندوق: <span class="ltr-iso">{{ box_price.formatted }}</span></span>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <strong>المختار حالياً: <span id="selectedCount">0</span> / 3 عبوات</strong>
+          <div id="selectedNames" style="font-size:0.9rem; color:var(--text-muted);">اختر 3 محاصيل من البطاقات أدناه.</div>
+        </div>
+        <button id="addBoxBtn" onclick="submitTastingBox()" class="btn btn-gold">إضافة صندوق التذوق للسلة</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {% for item in products %}
+      <div class="card">
+        <div class="product-img-wrap"><img src="{{ item.image_url }}" alt="{{ item.product.name_ar }}" style="max-height:170px;" /></div>
+        <span class="badge badge-gold">{{ item.product.origin_region }} • <span class="ltr-iso">{{ item.product.elevation_meters }}m</span></span>
+        <h3 style="margin:0.45rem 0 0.25rem;">{{ item.product.name_ar }}</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted);">{{ item.product.tasting_notes_ar }}</p>
+        <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; cursor:pointer; margin-top:0.75rem;">
+          <input type="checkbox" class="box-choice" value="{{ item.product.id }}" data-name="{{ item.product.name_ar }}" onchange="updateBoxSelection()" />
+          اختيار ضمن صندوق التذوق (100 جم)
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getChosenBoxItems() {
+  return Array.from(document.querySelectorAll(".box-choice:checked")).map(cb => ({
+    id: parseInt(cb.value, 10),
+    name: cb.dataset.name
+  }));
+}
+
+function updateBoxSelection() {
+  const chosen = getChosenBoxItems();
+  document.getElementById("selectedCount").textContent = chosen.length;
+  document.getElementById("selectedNames").textContent = chosen.length
+    ? chosen.map(c => c.name).join(" • ")
+    : "اختر 3 محاصيل من البطاقات أدناه.";
+}
+
+async function submitTastingBox() {
+  const chosen = getChosenBoxItems();
+  if (chosen.length !== 3) {
+    showToast("يرجى اختيار 3 عبوات بالضبط لصندوق التذوق المخصص", true);
+    return;
+  }
+  const { ok, data } = await apiRequest("/api/tasting-box", "POST", {
+    product_ids: chosen.map(c => c.id),
+    quantity: 1
+  });
+  if (ok) {
+    showToast("تمت إضافة صندوق التذوق المخصص إلى السلة!");
+    setTimeout(() => window.location.href = "/cart", 700);
+  } else {
+    showToast(data.error || "حدث خطأ أثناء إضافة الصندوق", true);
+  }
+}
+</script>
+{% endblock %}

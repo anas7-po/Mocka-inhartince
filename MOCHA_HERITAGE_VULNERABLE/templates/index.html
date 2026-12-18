@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية | مُوكا هيريتيج — البن اليمني الفاخر{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-kicker">تراث ميناء المخاء منذ القرن الخامس عشر</div>
+      <h1>من قمم اليمن الشاهقة… إلى فنجانك بتجربةٍ ملكية</h1>
+      <p>ننتقي أندر الميكرو-لوتس من مدرجات حراز، بني مطر، إسماعيلي، خولان، يافع وريمة على ارتفاعات تتجاوز 2,400 متر، مع تتبع كامل لكل دفعة تحميص.</p>
+      <div style="display:flex; gap:0.85rem; margin-top:1.5rem; flex-wrap:wrap;">
+        <a href="/products" class="btn btn-gold">استكشف المحاصيل الفاخرة</a>
+        <a href="/tasting-box" class="btn btn-espresso">صمّم صندوق التذوق (3 عبوات)</a>
+        <a href="#sommelier-quiz" class="btn btn-outline" style="color:#F7F3EB; border-color:#C59B4A;">مستشار القهوة الذكي</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div style="border-radius:12px; overflow:hidden; margin-bottom:1rem; border:1px solid rgba(197,155,74,0.35);">
+        <img src="{{ url_for('static', filename='img/hero-yemen-coffee.jpg') }}" alt="القهوة اليمنية المختصة" style="width:100%; height:190px; object-fit:cover; display:block;" />
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+        <span class="badge badge-gold">إصدار المئوية المحدود</span>
+        <span class="ltr-iso" style="color:#E2BE74; font-size:0.85rem;">BATCH MH-MCH-2026-09</span>
+      </div>
+      <h3 style="color:#E2BE74; font-size:1.5rem; margin-bottom:0.4rem;">عروض الحصاد الحصرية</h3>
+      <ul style="padding-right:1.1rem; color:#e5dac8; margin:0 0 1rem;">
+        <li>كودا خصم شخصيان تلقائياً عند إنشاء حسابك الجديد.</li>
+        <li>خصم 15% فوري عند تفعيل الاشتراك الشهري الطازج.</li>
+        <li>شحن مجاني للطلبات فوق <span class="ltr-iso">{{ format_price(75).formatted }}</span>.</li>
+      </ul>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.6rem; text-align:center; border-top:1px solid rgba(197,155,74,0.3); padding-top:0.9rem;">
+        <div><strong style="color:#E2BE74; font-size:1.3rem;">2,500م</strong><div style="font-size:0.8rem;">أعلى ارتفاع</div></div>
+        <div><strong style="color:#E2BE74; font-size:1.3rem;">9</strong><div style="font-size:0.8rem;">محاصيل نادرة</div></div>
+        <div><strong style="color:#E2BE74; font-size:1.3rem;">6</strong><div style="font-size:0.8rem;">سلالات جبلية</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>مختارات القمة اليمنية</h2>
+        <p style="color:var(--text-muted); margin:0;">محاصيل محمصة حديثاً على دفعات صغيرة لضمان ذروة العطرية.</p>
+      </div>
+      <a href="/products" class="btn btn-outline">عرض جميع المحاصيل ({{ all_count }})</a>
+    </div>
+
+    <div class="grid-3">
+      {% for item in featured_products %}
+      <div class="card">
+        <div class="product-img-wrap">
+          <img src="{{ item.image_url }}" alt="{{ item.product.name_ar }}" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+          <span class="badge badge-gold">{{ item.product.origin_region }} • <span class="ltr-iso">{{ item.product.elevation_meters }}m</span></span>
+          <span class="badge badge-fresh-{{ 'peak' if item.freshness.tier == 'peak' else 'aged' }}">{{ item.freshness.label }}</span>
+        </div>
+        <h3 style="margin-bottom:0.3rem;"><a href="/products/{{ item.product.slug }}">{{ item.product.name_ar }}</a></h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0 0 0.75rem;">{{ item.product.tasting_notes_ar }}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <span class="price-tag ltr-iso">{{ item.price.formatted }}</span>
+          <div style="display:flex; gap:0.4rem;">
+            <a href="/products/{{ item.product.slug }}" class="btn btn-sm btn-outline">التفاصيل</a>
+            <button onclick="quickAddToCart({{ item.product.id }})" class="btn btn-sm btn-gold">أضف للسلة</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="sommelier-quiz">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <span class="badge badge-gold" style="color:#E2BE74;">Coffee Sommelier Quiz</span>
+        <h2 style="color:#F7F3EB; margin-top:0.6rem;">مستشار القهوة اليمنية الذكي</h2>
+        <p style="color:#d6c9b8;">أجب عن ثلاثة أسئلة سريعة لنرشح لك السلالة الجبلية والدفعة الأنسب لذوقك وطريقة تحضيرك.</p>
+        <div class="card-dark" style="margin-top:1rem;">
+          <div class="form-group">
+            <label>1. ما الإيحاءات التي تفضلها في فنجانك؟</label>
+            <select id="quizFlavor" class="form-control">
+              <option value="floral">زهرية وفاكهية مشرقة (ياسمين، خوخ، توت)</option>
+              <option value="cocoa">شوكولاتة داكنة وتمر وهيل دافئ</option>
+              <option value="honey">حلاوة عسلية وكراميل متوازن</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>2. أداة التحضير الأساسية لديك؟</label>
+            <select id="quizMethod" class="form-control">
+              <option value="v60">ترشيح V60 / Chemex</option>
+              <option value="espresso">إسبريسو / موكا بوت</option>
+              <option value="arabic">قهوة عربية / قِشر تقليدي</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="runSommelierQuiz()">اكتشف توصيتك الآن</button>
+        </div>
+      </div>
+      <div class="card-dark" id="quizResultBox">
+        <h3 style="color:#E2BE74;">التوصية الملكية المقترحة</h3>
+        <p id="quizResultText" style="color:#e5dac8;">اختر تفضيلاتك واضغط على الزر للحصول على توصية مخصصة من محاصيلنا التسعة مع نسبة التحضير المثالية.</p>
+        <a id="quizResultLink" href="/products" class="btn btn-outline" style="color:#E2BE74; border-color:#C59B4A; display:none;">عرض المحصول الموصى به</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>السلالات والمرتفعات اليمنية</h2>
+        <p style="color:var(--text-muted); margin:0;">تراث زراعي حي في ست مناطق جبلية فريدة.</p>
+      </div>
+      <a href="/origins" class="btn btn-outline">دليل المرتفعات والتحضير الكامل</a>
+    </div>
+    <div class="grid-3">
+      {% for cat in categories %}
+      <div class="card">
+        <span class="badge badge-gold ltr-iso">{{ cat.elevation_range }}</span>
+        <h3 style="margin:0.5rem 0 0.35rem;">{{ cat.name_ar }}</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted);">{{ cat.description_ar }}</p>
+        <a href="/search?region={{ cat.name_ar.split(' ')[-1] }}" style="color:var(--gold-dark); font-weight:700;">تصفح محاصيل المنطقة ←</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function runSommelierQuiz() {
+  const flavor = document.getElementById("quizFlavor").value;
+  const method = document.getElementById("quizMethod").value;
+  const textEl = document.getElementById("quizResultText");
+  const linkEl = document.getElementById("quizResultLink");
+
+  let rec = {
+    title: "حراز العتيق — دوائري لاهوائي (2,450م)",
+    slug: "haraz-heritage-dawairi-anaerobic",
+    desc: "مثالي لعشاق الإيحاءات الزهرية والتوت الأسود مع ترشيح V60 بنسبة 1:16 عند حرارة 92°م."
+  };
+  if (flavor === "cocoa" || method === "espresso" || method === "arabic") {
+    rec = {
+      title: "بني مطر الملكي — مطري فاخر (2,280م)",
+      slug: "bani-matar-royal-matari",
+      desc: "قوام مخملي ثقيل بالشوكولاتة الداكنة والتين والهيل؛ مذهل للإسبريسو والقهوة العربية."
+    };
+  } else if (flavor === "honey") {
+    rec = {
+      title: "بني مطر الشاهق — عسلي أسود (2,320م)",
+      slug: "bani-matar-black-honey",
+      desc: "حلاوة كراميل وبرقوق مركزة تناسب الترشيح والآيروبريس بتوازن رائع."
+    };
+  }
+  textEl.innerHTML = `<strong style="color:#E2BE74; font-size:1.15rem;">${rec.title}</strong><br>${rec.desc}`;
+  linkEl.href = "/products/" + rec.slug;
+  linkEl.style.display = "inline-flex";
+}
+</script>
+{% endblock %}

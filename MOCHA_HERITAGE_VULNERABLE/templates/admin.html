@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}لوحة تحكم الإدارة | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>لوحة تحكم الإدارة والأمن</h1>
+        <p style="color:var(--text-muted);">إدارة المحاصيل، الطلبات، العروض وأكواد الخصم، سجل التدقيق الأمني، ومقارنة الثغرات.</p>
+      </div>
+      {% if lab_mode == 'SECURE' %}
+        <div style="display:flex; gap:0.5rem;">
+          <a href="/api/admin/audit-logs/export?format=csv" class="btn btn-sm btn-espresso">تصدير سجل التدقيق CSV</a>
+          <a href="/api/admin/audit-logs/export?format=json" class="btn btn-sm btn-gold">تصدير سجل التدقيق JSON</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <div class="card"><strong>عدد المحاصيل:</strong> <span style="font-size:1.4rem; color:var(--gold-dark);">{{ products|length }}</span></div>
+      <div class="card"><strong>إجمالي الطلبات:</strong> <span style="font-size:1.4rem; color:var(--gold-dark);">{{ orders|length }}</span></div>
+      <div class="card"><strong>سجلات التدقيق الأمني:</strong> <span style="font-size:1.4rem; color:var(--gold-dark);">{{ audit_logs|length }}</span></div>
+    </div>
+
+    <!-- Add Product -->
+    <div class="card" style="margin-bottom:2rem;">
+      <h3>إضافة محصول بن يمني جديد</h3>
+      <div class="grid-3">
+        <div class="form-group"><label>الاسم بالعربية</label><input id="npNameAr" class="form-control" placeholder="حراز الماسي — جعدي" /></div>
+        <div class="form-group"><label>الاسم بالإنجليزية</label><input id="npNameEn" class="form-control ltr-iso" placeholder="Haraz Diamond Jaadi" /></div>
+        <div class="form-group"><label>المنطقة</label><input id="npRegion" class="form-control" value="حراز" /></div>
+        <div class="form-group"><label>السعر (USD)</label><input id="npPrice" type="number" step="0.5" class="form-control ltr-iso" value="39.0" /></div>
+        <div class="form-group"><label>المخزون</label><input id="npStock" type="number" class="form-control ltr-iso" value="25" /></div>
+        <div class="form-group"><label>الارتفاع (متر)</label><input id="npElev" type="number" class="form-control ltr-iso" value="2400" /></div>
+      </div>
+      <button onclick="adminAddProduct()" class="btn btn-gold">إضافة المحصول</button>
+    </div>
+
+    <!-- Manage Products -->
+    <h2>إدارة المحاصيل</h2>
+    <div class="table-wrap" style="margin-bottom:2rem;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>الاسم</th><th>السعر ($)</th><th>المخزون</th><th>التوفر</th><th>إجراء</th></tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td class="ltr-iso">{{ p.id }}</td>
+            <td>{{ p.name_ar }}</td>
+            <td><input id="pPrice-{{ p.id }}" type="number" step="0.5" value="{{ p.price_usd }}" class="form-control ltr-iso" style="width:90px;" /></td>
+            <td><input id="pStock-{{ p.id }}" type="number" value="{{ p.stock }}" class="form-control ltr-iso" style="width:80px;" /></td>
+            <td>
+              <select id="pAvail-{{ p.id }}" class="form-control" style="width:110px;">
+                <option value="true" {% if p.is_available %}selected{% endif %}>متاح</option>
+                <option value="false" {% if not p.is_available %}selected{% endif %}>مخفي</option>
+              </select>
+            </td>
+            <td style="display:flex; gap:0.35rem;">
+              <button onclick="adminSaveProduct({{ p.id }})" class="btn btn-sm btn-espresso">حفظ</button>
+              <button onclick="adminDeleteProduct({{ p.id }})" class="btn btn-sm btn-danger">حذف</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Manage Orders -->
+    <h2>إدارة الطلبات</h2>
+    <div class="table-wrap" style="margin-bottom:2rem;">
+      <table>
+        <thead>
+          <tr><th>رقم الطلب</th><th>المستخدم</th><th>الإجمالي ($)</th><th>الحالة الحالية</th><th>تحديث الحالة</th></tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="ltr-iso">{{ o.order_number }}</td>
+            <td class="ltr-iso">{{ o.user.email if o.user else o.user_id }}</td>
+            <td class="ltr-iso">{{ "%.2f"|format(o.total_usd) }}</td>
+            <td><span class="badge badge-gold">{{ o.status }}</span></td>
+            <td style="display:flex; gap:0.4rem;">
+              <select id="oStatus-{{ o.id }}" class="form-control" style="width:140px;">
+                {% for st in ['pending','confirmed','roasting','shipped','delivered','cancelled'] %}
+                  <option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button onclick="adminUpdateOrder({{ o.id }})" class="btn btn-sm btn-gold">تحديث</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Manage Discounts -->
+    <h2>إدارة العروض وأكواد الخصم</h2>
+    <div class="card" style="margin-bottom:1.25rem; display:flex; gap:0.65rem; flex-wrap:wrap; align-items:end;">
+      <div class="form-group" style="margin:0;"><label>الكود</label><input id="ndCode" class="form-control ltr-iso" placeholder="VIP25" /></div>
+      <div class="form-group" style="margin:0;"><label>النوع</label><select id="ndType" class="form-control"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت $</option></select></div>
+      <div class="form-group" style="margin:0;"><label>القيمة</label><input id="ndVal" type="number" class="form-control ltr-iso" value="25" /></div>
+      <button onclick="adminCreateDiscount()" class="btn btn-espresso">إنشاء كود عرض</button>
+    </div>
+    <div class="table-wrap" style="margin-bottom:2rem;">
+      <table>
+        <thead><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>المالك</th><th>الحالة</th></tr></thead>
+        <tbody>
+          {% for d in discounts %}
+          <tr>
+            <td class="ltr-iso"><strong>{{ d.code }}</strong></td>
+            <td class="ltr-iso">{{ d.discount_type }}</td>
+            <td class="ltr-iso">{{ d.discount_value }}</td>
+            <td class="ltr-iso">{{ d.user_id or 'عام' }}</td>
+            <td>{{ 'مستخدم' if d.is_used else ('نشط' if d.is_active else 'معطل') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Audit Logs -->
+    <h2>سجل التدقيق الأمني (<span class="ltr-iso">audit_logs</span>)</h2>
+    <div class="table-wrap" style="margin-bottom:2rem;">
+      <table>
+        <thead><tr><th>الوقت</th><th>الحدث</th><th>الخطورة</th><th>الفاعل</th><th>المسار</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+          {% for log in audit_logs %}
+          <tr>
+            <td class="ltr-iso">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td class="ltr-iso"><strong>{{ log.event_type }}</strong></td>
+            <td><span class="badge badge-{{ 'fresh-aged' if log.severity == 'CRITICAL' else ('gold' if log.severity == 'WARNING' else 'fresh-peak') }}">{{ log.severity }}</span></td>
+            <td class="ltr-iso">{{ log.actor_email }}</td>
+            <td class="ltr-iso">{{ log.method }} {{ log.endpoint }}</td>
+            <td class="ltr-iso" style="font-size:0.8rem;">{{ log.details_json }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Lab Security Comparison Panel -->
+    <h2>مقارنة توضيحية: السلوك الضعيف (:8001) مقابل الآمن (:8002)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>الثغرة</th><th>سلوك النسخة الضعيفة (8001)</th><th>سلوك النسخة الآمنة (8002)</th></tr></thead>
+        <tbody>
+          <tr><td class="ltr-iso">1</td><td>Excessive trust in client-side controls</td><td>قبول السعر أو نسبة الخصم من JSON العميل.</td><td>حساب الأسعار والخصومات حصراً من قاعدة البيانات.</td></tr>
+          <tr><td class="ltr-iso">2</td><td>High-level logic vulnerability</td><td>إعادة استخدام كود الخصم الشخصي وتكديس الأكواد بلا حد.</td><td>تقييد الكود الشخصي باستعمال واحد وقفل ذري ومنع التكديس.</td></tr>
+          <tr><td class="ltr-iso">3</td><td>Inconsistent security controls</td><td>إخفاء الإدارة في الواجهة مع نسيان فحص الدور في API الإدارة.</td><td>فرض RBAC صارم على كل مسار إداري وتسجيل المحاولات المرفوضة.</td></tr>
+          <tr><td class="ltr-iso">4</td><td>Flawed enforcement of business rules</td><td>قبول كميات سالبة أو صفرية وتجاوز حد 3 عبوات في صندوق التذوق.</td><td>رفض الكميات خارج <span class="ltr-iso">1..50</span> وإلزام 3 عبوات مختلفة لصندوق التذوق.</td></tr>
+          <tr><td class="ltr-iso">5</td><td>Low-level logic flaw</td><td>طرح رسوم التغليف عند دمج الاشتراك الشهري وغياب الحد الأدنى للإجمالي.</td><td>حساب دقيق بـ <span class="ltr-iso">Decimal</span> وإضافة رسوم التغليف دائماً ومنع السالب.</td></tr>
+          <tr><td class="ltr-iso">6</td><td>Inconsistent handling of exceptional input</td><td>مدخلات وزن/عملة استثنائية مثل <span class="ltr-iso">NaN</span> أو أرقام ضخمة تتجاوز المخزون.</td><td>قائمة بيضاء للأوزان والعملات ورفض القيم غير المنتهية والكسور الشاذة.</td></tr>
+          <tr><td class="ltr-iso">7</td><td>Weak isolation on dual-use endpoint</td><td>نقطة <span class="ltr-iso">/api/account/records?user_id=</span> تكشف بيانات مستخدمين آخرين (IDOR).</td><td>ربط الاستعلام بـ <span class="ltr-iso">current_user.id</span> ومنع الوصول لبيانات الغير بـ <span class="ltr-iso">403</span>.</td></tr>
+          <tr><td class="ltr-iso">8</td><td>Insufficient workflow validation</td><td>تنفيذ الدفع وتأكيد الطلب مباشرة دون المرور بالسلة والعنوان.</td><td>آلة حالة إلزامية: سلة غير فارغة ← عنوان مؤكد ← دفع مفوّض ← تأكيد.</td></tr>
+          <tr><td class="ltr-iso">9</td><td>Auth bypass via flawed state machine</td><td>تخطي التحقق في استعادة كلمة المرور أو تمرير <span class="ltr-iso">role: admin</span> بالتسجيل.</td><td>رمز استعادة عشوائي محصور بانتهاء صلاحية، عزل الدور، وحماية Brute-force.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function adminAddProduct() {
+  const { ok, data } = await apiRequest("/api/admin/products", "POST", {
+    name_ar: document.getElementById("npNameAr").value,
+    name_en: document.getElementById("npNameEn").value,
+    origin_region: document.getElementById("npRegion").value,
+    price_usd: parseFloat(document.getElementById("npPrice").value),
+    stock: parseInt(document.getElementById("npStock").value, 10),
+    elevation_meters: parseInt(document.getElementById("npElev").value, 10)
+  });
+  if (ok) window.location.reload(); else showToast(data.error || "فشلت الإضافة", true);
+}
+
+async function adminSaveProduct(pid) {
+  const { ok, data } = await apiRequest(`/api/admin/products/${pid}`, "PUT", {
+    price_usd: parseFloat(document.getElementById(`pPrice-${pid}`).value),
+    stock: parseInt(document.getElementById(`pStock-${pid}`).value, 10),
+    is_available: document.getElementById(`pAvail-${pid}`).value === "true"
+  });
+  showToast(ok ? "تم حفظ المحصول" : (data.error || "فشل الحفظ"), !ok);
+}
+
+async function adminDeleteProduct(pid) {
+  const { ok, data } = await apiRequest(`/api/admin/products/${pid}`, "DELETE");
+  if (ok) window.location.reload(); else showToast(data.error || "فشل الحذف", true);
+}
+
+async function adminUpdateOrder(oid) {
+  const status = document.getElementById(`oStatus-${oid}`).value;
+  const { ok, data } = await apiRequest(`/api/admin/orders/${oid}/status`, "PATCH", { status });
+  if (ok) window.location.reload(); else showToast(data.error || "فشل التحديث", true);
+}
+
+async function adminCreateDiscount() {
+  const { ok, data } = await apiRequest("/api/admin/discounts", "POST", {
+    code: document.getElementById("ndCode").value,
+    discount_type: document.getElementById("ndType").value,
+    discount_value: parseFloat(document.getElementById("ndVal").value)
+  });
+  if (ok) window.location.reload(); else showToast(data.error || "فشل الإنشاء", true);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name_ar }} | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:1rem;">
+      <a href="/products" style="color:var(--gold-dark); font-weight:700;">← العودة إلى جميع المحاصيل</a>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <div class="product-img-wrap" style="padding:1.5rem;">
+          <img src="{{ image_url }}" alt="{{ product.name_ar }}" style="max-height:360px;" />
+        </div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
+          <span class="badge badge-gold">المنطقة: {{ product.origin_region }}</span>
+          <span class="badge badge-fresh-{{ 'peak' if freshness.tier == 'peak' else 'aged' }}">{{ freshness.label }}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h1 style="margin-bottom:0.4rem;">{{ product.name_ar }}</h1>
+        <div class="ltr-iso" style="color:var(--text-muted); margin-bottom:0.75rem;">{{ product.name_en }}</div>
+        <p>{{ product.story_ar }}</p>
+
+        <div style="display:flex; align-items:center; gap:1rem; margin:1rem 0;">
+          <span class="price-tag ltr-iso" style="font-size:1.65rem;">{{ price.formatted }}</span>
+          <span style="color:var(--text-muted); font-size:0.9rem;">الوزن الأساسي: <span class="ltr-iso">{{ product.weight_grams }}g</span> | المتوفر: {{ product.stock }} عبوة</span>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem; margin-bottom:1.2rem;">
+          <div class="form-group" style="margin:0;">
+            <label>وزن العبوة</label>
+            <select id="detailWeight" class="form-control">
+              <option value="250" selected>250 جم (السعر القياسي)</option>
+              <option value="500">500 جم</option>
+              <option value="1000">1000 جم</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>الكمية</label>
+            <input id="detailQty" type="number" class="form-control" value="1" min="1" max="50" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button onclick="addDetailToCart()" class="btn btn-gold">إضافة إلى سلة التسوق</button>
+          <button onclick="toggleWishlist({{ product.id }})" class="btn btn-outline">حفظ في المفضلة ♡</button>
+          <a href="/compare?ids={{ product.id }}" class="btn btn-espresso">مقارنة مع محصول آخر</a>
+        </div>
+
+        <!-- Batch Tracking Card -->
+        <div class="card-dark" style="margin-top:1.5rem;">
+          <h3 style="color:#E2BE74; margin-bottom:0.65rem;">بطاقة تتبع الدفعة والمصدر (Batch Traceability)</h3>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.65rem; font-size:0.92rem;">
+            <div>رقم الدفعة: <strong class="ltr-iso" style="color:#E2BE74;">{{ product.batch_id }}</strong></div>
+            <div>الارتفاع: <strong class="ltr-iso">{{ product.elevation_meters }} m</strong></div>
+            <div>المعالجة: <strong>{{ product.processing_method }}</strong></div>
+            <div>تاريخ التحميص: <strong class="ltr-iso">{{ product.roast_date }}</strong></div>
+            <div>السلالة: <strong>{{ product.cultivar }}</strong></div>
+            <div>درجة التحميص: <strong>{{ product.roast_level }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flavor Radar + Coffee-to-Water Ratio Calculator -->
+    <div class="grid-2" style="margin-top:2rem;">
+      <div class="card">
+        <h3>رادار النكهات العطرية (Flavor Radar)</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem;">الإيحاءات: {{ product.tasting_notes_ar }}</p>
+        <div style="text-align:center;">
+          <svg id="flavorRadarSvg" viewBox="0 0 360 320" style="max-width:360px; width:100%;"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>حاسبة نسبة البن إلى الماء (Coffee-to-Water Ratio)</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem;">اضبط وزن البن ونسبة الاستخلاص للحصول على وصفة تحضير دقيقة.</p>
+        <div class="form-group">
+          <label>وزن البن (جرام)</label>
+          <input id="calcCoffeeGrams" type="number" class="form-control" value="18" min="5" max="100" oninput="recalcRatio()" />
+        </div>
+        <div class="form-group">
+          <label>نسبة الاستخلاص (1 : X)</label>
+          <select id="calcRatio" class="form-control" onchange="recalcRatio()">
+            <option value="15">1 : 15 (قوام غني وحلاوة عالية)</option>
+            <option value="16" selected>1 : 16 (توازن مثالي للترشيح V60)</option>
+            <option value="17">1 : 17 (خفيف وعطري)</option>
+            <option value="2">1 : 2 (إسبريسو مركز)</option>
+          </select>
+        </div>
+        <div class="alert alert-info" id="calcOutput" style="margin-top:1rem;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addDetailToCart() {
+  const weight = parseInt(document.getElementById("detailWeight").value, 10) || 250;
+  const qty = parseInt(document.getElementById("detailQty").value, 10) || 1;
+  quickAddToCart({{ product.id }}, weight, qty);
+}
+
+function recalcRatio() {
+  const g = parseFloat(document.getElementById("calcCoffeeGrams").value) || 18;
+  const r = parseFloat(document.getElementById("calcRatio").value) || 16;
+  const water = Math.round(g * r);
+  const bloom = Math.round(g * 2.5);
+  document.getElementById("calcOutput").innerHTML =
+    `كمية الماء المطلوبة: <strong class="ltr-iso">${water} ml</strong><br>` +
+    `الترطيب الأولي (Bloom): <strong class="ltr-iso">${bloom} ml</strong> لمدة 35 ثانية | الحرارة المقترحة: <strong class="ltr-iso">92°C</strong>`;
+}
+
+function drawFlavorRadar() {
+  const scores = [
+    { label: "الحموضة", val: {{ product.flavor_acidity }} },
+    { label: "الحلاوة", val: {{ product.flavor_sweetness }} },
+    { label: "القوام", val: {{ product.flavor_body }} },
+    { label: "زهور", val: {{ product.flavor_floral }} },
+    { label: "توابل", val: {{ product.flavor_spice }} },
+    { label: "كاكاو", val: {{ product.flavor_cocoa }} },
+  ];
+  const svg = document.getElementById("flavorRadarSvg");
+  const cx = 180, cy = 160, maxR = 105;
+  let html = "";
+  [0.25, 0.5, 0.75, 1].forEach(scale => {
+    const pts = scores.map((_, i) => {
+      const ang = (Math.PI * 2 * i / scores.length) - Math.PI / 2;
+      return `${cx + Math.cos(ang) * maxR * scale},${cy + Math.sin(ang) * maxR * scale}`;
+    }).join(" ");
+    html += `<polygon points="${pts}" fill="none" stroke="#d8c8ad" stroke-width="1"/>`;
+  });
+  const dataPts = scores.map((s, i) => {
+    const ang = (Math.PI * 2 * i / scores.length) - Math.PI / 2;
+    const r = maxR * (s.val / 10);
+    const lx = cx + Math.cos(ang) * (maxR + 28);
+    const ly = cy + Math.sin(ang) * (maxR + 22);
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(ang) * maxR}" y2="${cy + Math.sin(ang) * maxR}" stroke="#e2d5be"/>`;
+    html += `<text x="${lx}" y="${ly}" text-anchor="middle" fill="#140D0A" font-size="12" font-weight="bold">${s.label} (${s.val})</text>`;
+    return `${cx + Math.cos(ang) * r},${cy + Math.sin(ang) * r}`;
+  }).join(" ");
+  html += `<polygon points="${dataPts}" fill="rgba(197,155,74,0.35)" stroke="#C59B4A" stroke-width="2.5"/>`;
+  svg.innerHTML = html;
+}
+
+recalcRatio();
+drawFlavorRadar();
+</script>
+{% endblock %}

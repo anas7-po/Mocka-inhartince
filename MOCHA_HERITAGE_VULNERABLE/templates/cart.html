@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}سلة التسوق | مُوكا هيريتيج{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>سلة التسوق الفاخرة</h1>
+
+    {% if items|length == 0 %}
+      <div class="card" style="text-align:center; padding:3rem;">
+        <h3>سلة التسوق فارغة حالياً</h3>
+        <p style="color:var(--text-muted);">ابدأ باستكشاف محاصيل البن اليمني النادرة أو صمّم صندوق التذوق الخاص بك.</p>
+        <a href="/products" class="btn btn-gold">تصفح المحاصيل</a>
+      </div>
+    {% else %}
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المنتج</th>
+                  <th>الوزن / النوع</th>
+                  <th>سعر الوحدة</th>
+                  <th>الكمية</th>
+                  <th>الإجمالي</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in items %}
+                <tr>
+                  <td>
+                    <strong>{{ row.title }}</strong>
+                    {% if row.details %}<div style="font-size:0.8rem; color:var(--text-muted);">{{ row.details }}</div>{% endif %}
+                  </td>
+                  <td><span class="ltr-iso">{{ row.weight_grams }}g</span></td>
+                  <td class="ltr-iso">{{ format_price(row.effective_unit_usd).formatted }}</td>
+                  <td>
+                    <div style="display:flex; gap:0.35rem; align-items:center;">
+                      <input type="number" id="qty-{{ row.id }}" value="{{ row.quantity }}" class="form-control" style="width:76px; padding:0.35rem;" />
+                      <button onclick="updateCartItem({{ row.id }})" class="btn btn-sm btn-outline">تحديث</button>
+                    </div>
+                  </td>
+                  <td class="ltr-iso"><strong>{{ format_price(row.line_total_usd).formatted }}</strong></td>
+                  <td><button onclick="removeCartItem({{ row.id }})" class="btn btn-sm btn-danger">حذف</button></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Subscription & Gift Options -->
+          <div class="card" style="margin-top:1.25rem;">
+            <h3>خيارات التوصيل والإهداء الفاخرة</h3>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                <input type="checkbox" id="optSub" {% if cart.is_subscription %}checked{% endif %} onchange="saveCartOptions()" />
+                تفعيل الاشتراك الشهري التلقائي (خصم إضافي 15% على المحاصيل)
+              </label>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                <input type="checkbox" id="optGift" {% if cart.is_gift_wrap %}checked{% endif %} onchange="saveCartOptions()" />
+                تغليف هدايا فاخر مع بطاقة شمعية (<span class="ltr-iso">+{{ format_price(5).formatted }}</span>)
+              </label>
+            </div>
+            <div class="form-group">
+              <label>رسالة الإهداء (اختياري)</label>
+              <textarea id="giftMsg" class="form-control" rows="2" placeholder="اكتب رسالة إهداء ترفق مع الشحنة...">{{ cart.gift_message }}</textarea>
+            </div>
+            <button onclick="saveCartOptions()" class="btn btn-sm btn-espresso">حفظ خيارات السلة</button>
+          </div>
+        </div>
+
+        <!-- Totals & Coupon -->
+        <div class="card">
+          <h3>ملخص الطلب وأكواد الخصم</h3>
+          <div class="form-group">
+            <label>كود الخصم (شخصي أو موسمي)</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="promoInput" class="form-control ltr-iso" placeholder="مثال: YEMEN20 أو كودك الشخصي" />
+              <button onclick="applyPromo()" class="btn btn-espresso">تطبيق</button>
+            </div>
+          </div>
+          {% if totals.applied_codes %}
+            <div style="margin-bottom:0.85rem; font-size:0.86rem;">
+              الأكواد المطبقة:
+              {% for c in totals.applied_codes %}
+                <span class="badge badge-gold ltr-iso">{{ c }}</span>
+              {% endfor %}
+              <button onclick="clearPromos()" class="btn btn-sm btn-outline" style="margin-right:0.4rem;">مسح الأكواد</button>
+            </div>
+          {% endif %}
+
+          <hr style="border:none; border-top:1px solid #e6dac6; margin:1rem 0;" />
+          <div style="display:grid; gap:0.55rem; font-size:0.96rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <span>المجموع الفرعي:</span>
+              <strong class="ltr-iso">{{ format_price(totals.subtotal_usd).formatted }}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:var(--success);">
+              <span>خصم الأكواد:</span>
+              <strong class="ltr-iso">-{{ format_price(totals.promo_discount_usd).formatted }}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:var(--success);">
+              <span>خصم الاشتراك الشهري (15%):</span>
+              <strong class="ltr-iso">-{{ format_price(totals.subscription_discount_usd).formatted }}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>رسوم تغليف الهدايا:</span>
+              <strong class="ltr-iso">{{ format_price(totals.gift_wrap_fee_usd).formatted }}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>الشحن:</span>
+              <strong class="ltr-iso">{{ format_price(totals.shipping_fee_usd).formatted }}</strong>
+            </div>
+            <hr style="border:none; border-top:1px solid #d7c7ae; margin:0.4rem 0;" />
+            <div style="display:flex; justify-content:space-between; font-size:1.25rem;">
+              <strong>الإجمالي النهائي:</strong>
+              <strong class="ltr-iso">{{ format_price(totals.total_usd).formatted }}</strong>
+            </div>
+          </div>
+
+          <a href="/checkout" class="btn btn-gold" style="width:100%; margin-top:1.2rem;">المتابعة إلى إتمام الطلب ←</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateCartItem(itemId) {
+  const qty = parseInt(document.getElementById("qty-" + itemId).value, 10);
+  const { ok, data } = await apiRequest("/api/cart/update", "POST", { item_id: itemId, quantity: qty });
+  if (ok) { window.location.reload(); } else { showToast(data.error || "تعذر التحديث", true); }
+}
+
+async function removeCartItem(itemId) {
+  const { ok } = await apiRequest("/api/cart/remove", "POST", { item_id: itemId });
+  if (ok) { window.location.reload(); }
+}
+
+async function applyPromo() {
+  const code = document.getElementById("promoInput").value.trim();
+  if (!code) return;
+  const { ok, data } = await apiRequest("/api/cart/apply-discount", "POST", { code });
+  if (ok) { window.location.reload(); } else { showToast(data.error || "كود غير صالح", true); }
+}
+
+async function clearPromos() {
+  const { ok } = await apiRequest("/api/cart/clear-discounts", "POST", {});
+  if (ok) { window.location.reload(); }
+}
+
+async function saveCartOptions() {
+  const { ok, data } = await apiRequest("/api/cart/options", "POST", {
+    is_subscription: document.getElementById("optSub").checked,
+    is_gift_wrap: document.getElementById("optGift").checked,
+    gift_message: document.getElementById("giftMsg").value
+  });
+  if (ok) { window.location.reload(); } else { showToast(data.error || "تعذر الحفظ", true); }
+}
+</script>
+{% endblock %}

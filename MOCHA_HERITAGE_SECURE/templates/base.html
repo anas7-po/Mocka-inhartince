@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}مُوكا هيريتيج | MOCHA HERITAGE{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/luxury.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <div>
+        <span>✨ حصاد الموسم اليمني الفاخر — استخدم كود <strong class="ltr-iso">YEMEN20</strong> لخصم 20% | اشتراك شهري بخصم 15%</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div class="social-row">
+          <a class="social-btn" href="https://wa.me/967770001000" target="_blank" rel="noopener">واتساب</a>
+          <a class="social-btn" href="https://instagram.com/mochaheritage" target="_blank" rel="noopener">إنستقرام</a>
+          <a class="social-btn" href="https://t.me/mochaheritage" target="_blank" rel="noopener">تليجرام</a>
+          <a class="social-btn" href="https://facebook.com/mochaheritage" target="_blank" rel="noopener">فيسبوك</a>
+        </div>
+        {% if lab_mode == 'VULNERABLE' %}
+          <span class="lab-pill vulnerable ltr-iso">LAB: VULNERABLE (:{{ lab_port }})</span>
+        {% else %}
+          <span class="lab-pill secure ltr-iso">LAB: SECURE (:{{ lab_port }})</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="/" class="brand">
+        <img src="{{ url_for('static', filename='img/logo-emblem.svg') }}" alt="Mocha Heritage" />
+        <div>
+          <div class="brand-title">مُوكا هيريتيج</div>
+          <div class="brand-sub ltr-iso">MOCHA HERITAGE • YEMEN</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/">الرئيسية</a>
+        <a href="/products">المحاصيل</a>
+        <a href="/search">البحث والفلترة</a>
+        <a href="/compare">المقارنة</a>
+        <a href="/tasting-box">صندوق التذوق</a>
+        <a href="/origins">المرتفعات والتحضير</a>
+        <a href="/contact">من نحن وتواصل</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="/admin" style="color:#E2BE74;font-weight:700;">لوحة الإدارة</a>
+        {% endif %}
+      </nav>
+
+      <div class="header-actions">
+        <select class="currency-select" aria-label="العملة" onchange="switchCurrency(this.value)">
+          <option value="USD" {% if active_currency == 'USD' %}selected{% endif %}>USD ($)</option>
+          <option value="SAR" {% if active_currency == 'SAR' %}selected{% endif %}>SAR (ر.س)</option>
+          <option value="YER" {% if active_currency == 'YER' %}selected{% endif %}>YER (ر.ي)</option>
+        </select>
+
+        <a href="/wishlist" class="btn btn-sm btn-espresso">المفضلة</a>
+        <a href="/cart" class="btn btn-sm btn-gold">
+          السلة (<span id="cartCountBadge">{{ cart_count }}</span>)
+        </a>
+
+        {% if current_user %}
+          <a href="/orders" class="btn btn-sm btn-espresso">طلباتي</a>
+          <a href="/profile" class="btn btn-sm btn-espresso">{{ current_user.full_name.split(' ')[0] }}</a>
+          <a href="/logout" class="btn btn-sm btn-danger">خروج</a>
+        {% else %}
+          <a href="/login" class="btn btn-sm btn-espresso">دخول</a>
+          <a href="/register" class="btn btn-sm btn-gold">حساب جديد</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container" style="padding-top:1.25rem;">
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ 'error' if cat == 'error' else ('success' if cat == 'success' else 'info') }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 style="color:#E2BE74;">مُوكا هيريتيج — MOCHA HERITAGE</h3>
+          <p>دار تحميص فاخرة متخصصة في أندر السلالات اليمنية الجبلية من مدرجات حراز وبني مطر وإسماعيلي وخولان ويافع وريمة.</p>
+          <div class="social-row" style="margin-top:0.8rem;">
+            <a class="social-btn" href="https://wa.me/967770001000" target="_blank" rel="noopener">واتساب</a>
+            <a class="social-btn" href="https://instagram.com/mochaheritage" target="_blank" rel="noopener">إنستقرام</a>
+            <a class="social-btn" href="https://t.me/mochaheritage" target="_blank" rel="noopener">تليجرام</a>
+            <a class="social-btn" href="https://facebook.com/mochaheritage" target="_blank" rel="noopener">فيسبوك</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#E2BE74;">استكشف المتجر</h4>
+          <div style="display:grid; gap:0.4rem;">
+            <a href="/products">جميع محاصيل البن</a>
+            <a href="/compare">مقارنة المحاصيل</a>
+            <a href="/search">البحث والفلترة</a>
+            <a href="/tasting-box">صندوق التذوق المخصص</a>
+            <a href="/origins">المرتفعات اليمنية ودليل التحضير</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#E2BE74;">حسابي والطلبات</h4>
+          <div style="display:grid; gap:0.4rem;">
+            <a href="/cart">سلة التسوق</a>
+            <a href="/checkout">إتمام الطلب</a>
+            <a href="/orders">طلباتي</a>
+            <a href="/profile">الملف الشخصي وأكواد الخصم</a>
+            <a href="/wishlist">المفضلة</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#E2BE74;">الدعم والإدارة</h4>
+          <div style="display:grid; gap:0.4rem;">
+            <a href="/contact">من نحن واتصل بنا</a>
+            <a href="/login">تسجيل الدخول</a>
+            <a href="/register">إنشاء حساب جديد</a>
+            <a href="/admin">لوحة تحكم الإدارة</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 MOCHA HERITAGE — مختبر أمن منطق الأعمال للقهوة اليمنية المختصة.</span>
+        <span class="ltr-iso">Mode: {{ lab_mode }} | Port: {{ lab_port }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="mochaToast" class="toast"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
